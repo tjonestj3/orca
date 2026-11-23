@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { reduceJarvisMessage, RTVI_LABEL } from './jarvis-call-state'
 import {
+  callEndNote,
   IDLE_SNAPSHOT,
   JARVIS_IDLE_HANG_UP_MS,
   JARVIS_WAKE_IDLE_HANG_UP_MS,
@@ -66,5 +67,18 @@ describe('jarvisOrbPhase', () => {
     )
     expect(jarvisOrbPhase({ ...IDLE_SNAPSHOT, holding: true })).toBe('idle')
     expect(jarvisOrbPhase({ ...IDLE_SNAPSHOT, phase: 'error', holding: true })).toBe('error')
+  })
+})
+
+describe('the note of why a call ended', () => {
+  it('says why, in which phase, and how long it had been connected', () => {
+    expect(callEndNote('dropped', { phase: 'thinking' }, 1_000, 4_650)).toEqual({
+      kind: 'call-ended',
+      reason: 'dropped',
+      phase: 'thinking',
+      connectedSeconds: 3.7,
+      at: 4_650
+    })
+    expect(callEndNote('restarted', { phase: 'connecting' }, null, 9).connectedSeconds).toBeNull()
   })
 })

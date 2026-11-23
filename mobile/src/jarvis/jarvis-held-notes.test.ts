@@ -22,3 +22,12 @@ describe('device notes from before a call connects', () => {
     expect(taken.at(-1)).toBe('n11')
   })
 })
+
+describe('why a call ended', () => {
+  it('reaches the next call even hours later, while other notes go stale after two minutes', () => {
+    const notes = new HeldNotes()
+    notes.keep({ kind: 'call-ended', reason: 'dropped', at: 0 })
+    notes.keep({ kind: 'locked', at: 0 })
+    expect(notes.take(30 * 60_000).map((n) => n.kind)).toEqual(['call-ended'])
+  })
+})

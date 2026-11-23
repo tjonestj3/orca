@@ -42,3 +42,19 @@ export function jarvisOrbPhase(s: Pick<JarvisCallSnapshot, 'phase' | 'holding'>)
   const connected = s.phase !== 'idle' && s.phase !== 'error' && s.phase !== 'connecting'
   return connected && s.holding ? 'hearing' : s.phase
 }
+
+/** Why the phone ended a call, kept for the server's log at the next call: by then this call's channel is gone. */
+export function callEndNote(
+  reason: string,
+  s: Pick<JarvisCallSnapshot, 'phase'>,
+  connectedAt: number | null,
+  now: number
+): { readonly kind: 'call-ended'; readonly at: number; readonly [detail: string]: unknown } {
+  return {
+    kind: 'call-ended',
+    reason,
+    phase: s.phase,
+    connectedSeconds: connectedAt === null ? null : Math.round((now - connectedAt) / 100) / 10,
+    at: now
+  }
+}

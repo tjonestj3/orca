@@ -10,6 +10,7 @@ import {
   postOffer
 } from './jarvis-call-signaling'
 import {
+  callEndNote,
   IDLE_CHECK_MS,
   IDLE_SNAPSHOT,
   jarvisIdleHangUpMs,
@@ -40,6 +41,7 @@ export class JarvisCall {
   private channel: DataChannel | null = null
   private timers: ReturnType<typeof setInterval>[] = []
   private connected = false
+  private connectedAt: number | null = null
   private viewing: string | null = null
   private lastActivityAt = 0
   // Bumped on every start and hang-up so late async steps of an abandoned call do nothing.
@@ -157,6 +159,7 @@ export class JarvisCall {
   }
 
   async start(offerUrl: string, voice: JarvisVoice, opening?: JarvisOpening): Promise<void> {
+    this.noteEnd('restarted')
     this.teardown()
     const generation = ++this.generation
     this.set({ ...this.idleKeepingChoices(), phase: 'connecting' })
@@ -225,6 +228,7 @@ export class JarvisCall {
           this.set({ ...this.snapshot, phase: 'listening' })
         }
         this.connected = true
+        this.connectedAt = Date.now()
         this.lastActivityAt = Date.now()
         this.applyMic()
         const current = (): boolean => generation === this.generation
@@ -258,6 +262,7 @@ export class JarvisCall {
   }
 
   hangUp(): void {
+    this.noteEnd('hang-up')
     this.generation++
     this.teardown()
     this.set(this.idleKeepingChoices())
@@ -283,9 +288,17 @@ export class JarvisCall {
     if (generation !== this.generation) {
       return
     }
+    this.noteEnd(error)
     this.generation++
     this.teardown()
     this.set({ ...this.idleKeepingChoices(), holding: false, phase: 'error', error })
+  }
+
+  // Why this call is ending, for the server's log: it reaches the server as the next call connects.
+  private noteEnd(reason: string): void {
+    if (this.pc) {
+      this.heldNotes.keep(callEndNote(reason, this.snapshot, this.connectedAt, Date.now()))
+    }
   }
 
   private teardown(): void {
@@ -297,6 +310,7 @@ export class JarvisCall {
     this.mic = null
     this.channel = null
     this.connected = false
+    this.connectedAt = null
     if (pc) {
       pc.close()
       if (Platform.OS === 'ios') {
