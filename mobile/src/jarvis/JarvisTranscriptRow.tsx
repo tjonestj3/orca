@@ -60,13 +60,22 @@ export function JarvisTranscriptRow({
   }
 
   if (entry.who === 'tool') {
-    return (
+    const row = (
       <View style={styles.toolRow} accessibilityRole="text">
         <Wrench size={15} color={colors.textMuted} />
         <Text style={styles.toolText} numberOfLines={1}>
           {entry.text}
         </Text>
       </View>
+    )
+    // A picture Xeno made (a chess board) under its line, large, as Orca's chat shows images in a reply.
+    return entry.images.length > 0 ? (
+      <View style={styles.pictures}>
+        {row}
+        <JarvisImageThumbs ids={entry.images} imageUrl={imageUrl} t={t} large />
+      </View>
+    ) : (
+      row
     )
   }
 
@@ -122,6 +131,9 @@ export function JarvisTranscriptRow({
         }
       >
         {update ? <Text style={[styles.label, styles.updateLabel]}>{label}</Text> : null}
+        {entry.images.length > 0 ? (
+          <JarvisImageThumbs ids={entry.images} imageUrl={imageUrl} t={t} large />
+        ) : null}
         {entry.markdown || entry.growing ? (
           <MobileMarkdown
             content={entry.text}
@@ -183,6 +195,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   updateLabel: { color: colors.statusAmber },
   theirText: { color: colors.textPrimary, fontSize: TEXT_SIZE, lineHeight: LINE_HEIGHT },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 2 },
+  pictures: { gap: spacing.sm },
   toolText: { flexShrink: 1, color: colors.textMuted, fontSize: 15 },
   divider: {
     flexDirection: 'row',
