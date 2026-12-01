@@ -10,7 +10,7 @@ import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { columnClearance } from '../layout/folded-full-screen'
 import { useSideColumn } from '../layout/side-rail'
-import { SideColumnToggle, useSessionFullScreen } from '../session/side-column-full-screen'
+import { useSessionFullScreen } from '../session/side-column-full-screen'
 
 type SettingsNavBarProps = {
   title: string
@@ -45,12 +45,7 @@ export function SettingsNavBar({ title, onBack, trailing, center }: SettingsNavB
         }
         title={title}
         center={center}
-        trailing={
-          <>
-            {trailing}
-            <SideColumnToggle />
-          </>
-        }
+        trailing={trailing}
       />
     </NavBarButtonOnSheetContext.Provider>
   )

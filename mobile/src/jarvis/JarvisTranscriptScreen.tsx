@@ -30,7 +30,7 @@ import { useJarvisHistory } from './jarvis-history'
 import { openInClaude } from './jarvis-open-in-claude'
 import { columnClearance } from '../layout/folded-full-screen'
 import { useSideColumn } from '../layout/side-rail'
-import { SideColumnToggle, useSessionFullScreen } from '../session/side-column-full-screen'
+import { useSessionFullScreen } from '../session/side-column-full-screen'
 import { JarvisChatComposer } from './JarvisChatComposer'
 import { JarvisTranscript } from './JarvisTranscript'
 import { useKeyboardPadding } from './use-keyboard-padding'
@@ -128,14 +128,11 @@ export function JarvisTranscriptScreen({ hostId }: { readonly hostId: string }) 
         title={t('jarvis.transcript.title', 'Conversation')}
         subtitle={host?.name}
         trailing={
-          <>
-            <SideColumnToggle />
-            <NavBarButton
-              icon={RotateCcw}
-              onPress={startOver}
-              accessibilityLabel={t('jarvis.chat.new', 'New conversation')}
-            />
-          </>
+          <NavBarButton
+            icon={RotateCcw}
+            onPress={startOver}
+            accessibilityLabel={t('jarvis.chat.new', 'New conversation')}
+          />
         }
       />
       <Animated.View style={[styles.body, keyboardPadding]}>

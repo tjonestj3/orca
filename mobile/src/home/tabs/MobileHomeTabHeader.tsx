@@ -5,7 +5,6 @@ import { PageTitle, useCollapsingTitle } from '../../components/nav-bar/PageTitl
 import { MobileHomeTabComputerLine, type HomeTabComputer } from './MobileHomeTabComputer'
 import { columnClearance } from '../../layout/folded-full-screen'
 import { useSideColumn } from '../../layout/side-rail'
-import { SideColumnToggle } from '../../session/side-column-full-screen'
 
 export type MobileHomeTabTitleState = ReturnType<typeof useMobileHomeTabTitle>
 
@@ -114,12 +113,7 @@ export function MobileHomeTabHeader(props: {
           </View>
         ) : undefined
       }
-      trailing={
-        <>
-          {props.trailing}
-          <SideColumnToggle />
-        </>
-      }
+      trailing={props.trailing}
       style={columnClearance(column)}
       titleOpacity={tabTitle.collapsing.barTitleOpacity}
       dividerOpacity={tabTitle.collapsing.barDividerOpacity}

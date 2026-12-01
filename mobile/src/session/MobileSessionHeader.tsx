@@ -28,7 +28,6 @@ import type { MobileSessionController } from './use-mobile-session-controller'
 import { useTopChromeSpace } from '../layout/use-top-chrome-space'
 import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persisting-taps'
 import { useSideColumn } from '../layout/side-rail'
-import { SideColumnToggle } from './side-column-full-screen'
 import { columnClearance } from '../layout/folded-full-screen'
 
 /** One 52 pt bar: back, the open tab (the workspace under it), ⋯, and the tab count that opens the sidebar. */
@@ -141,7 +140,6 @@ export function MobileSessionHeader({
   }
   const trailing = (
     <>
-      <SideColumnToggle />
       <NavBarButton
         ref={moreRef}
         accessibilityLabel={t('session.header.moreActions', 'More session actions')}

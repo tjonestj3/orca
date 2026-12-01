@@ -18,7 +18,7 @@ import { NavBar } from '../components/nav-bar/NavBar'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { columnClearance } from '../layout/folded-full-screen'
 import { useSideColumn } from '../layout/side-rail'
-import { SideColumnToggle, useSessionFullScreen } from '../session/side-column-full-screen'
+import { useSessionFullScreen } from '../session/side-column-full-screen'
 import { PickerListDrawer } from '../components/sheets/PickerListDrawer'
 import { useHostProfile } from '../host-catalog/use-host-profile'
 import { leaveHostRoute } from '../host-route-exit'
@@ -160,14 +160,11 @@ export function JarvisScreen({ hostId }: { readonly hostId: string }) {
         title={t('jarvis.screen.title', 'Xeno')}
         subtitle={host?.name}
         trailing={
-          <>
-            <SideColumnToggle />
-            <NavBarButton
-              icon={MessagesSquare}
-              onPress={openTranscript}
-              accessibilityLabel={t('jarvis.screen.openTranscript', 'See the whole conversation')}
-            />
-          </>
+          <NavBarButton
+            icon={MessagesSquare}
+            onPress={openTranscript}
+            accessibilityLabel={t('jarvis.screen.openTranscript', 'See the whole conversation')}
+          />
         }
       />
       <View style={styles.stage}>

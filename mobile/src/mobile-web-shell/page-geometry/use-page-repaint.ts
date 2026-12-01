@@ -85,8 +85,6 @@ export function usePageRepaint(options: {
   const pillLeft = at?.left ?? 0
   const pillRight = at?.right ?? 0
   const pillShown = at !== null
-  const pillToggle = at && column?.extended ? column.side : null
-  const toggleLabel = t('session.header.showSideColumn', 'Show the side keys')
   const pillChip = useHostDisplay(useHostProfile(options.pillHost ?? '')).title || null
   const script = useMemo(() => {
     const code = themed && RAISED_ROLE ? { raised: themed[RAISED_ROLE], text: themed.yellow } : null
@@ -148,9 +146,7 @@ export function usePageRepaint(options: {
             left: pillLeft,
             right: pillRight,
             background: pillBackground,
-            chip: pillChip,
-            toggle: pillToggle,
-            toggleLabel
+            chip: pillChip
           }
         : null
     )
@@ -187,9 +183,7 @@ export function usePageRepaint(options: {
     pillTop,
     pillLeft,
     pillRight,
-    pillBackground,
-    pillToggle,
-    toggleLabel
+    pillBackground
   ])
   // Out of sight (another screen over it, such as source control), the page keeps its script: the status column
   // comes back for that screen and goes again on return, and following it there and back rebuilt what the script

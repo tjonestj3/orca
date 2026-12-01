@@ -175,10 +175,9 @@ export function MobileWebShellScreen({
   const orb = usePageOrb(readySessionId, showsSession, keyRail.terminalShowing)
   const sideColumn = useSideColumn()
   const sheet = useSessionSheet(showsSession)
-  // A session's header has no full-screen button: the column holds one, or extended over it, the session's bar
-  // does (page-column-toggle), not the column over the page. A page is resized at once, not eased (side-rail).
-  const columnToggle = showsSession && !(sheet.on && sideColumn?.extended)
-  useSessionFullScreen({ columnToggle, snap: true })
+  // No full-screen button anywhere (the person never used it): Settings → Terminal's default decides. A page is
+  // resized at once, not eased (side-rail).
+  useSessionFullScreen({ snap: true })
   const pageRepaint = usePageRepaint({
     headerClear: !showsSession,
     terminal: showsSession && keyRail.terminalShowing,

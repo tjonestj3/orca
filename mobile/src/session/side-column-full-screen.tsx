@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
-import { ColumnToggleButton } from '../layout/column-toggle'
-import { useSideColumn, useSideColumnFullScreen } from '../layout/side-rail'
+import { useSideColumnFullScreen } from '../layout/side-rail'
 import { useScreenLeaving } from '../navigation/use-screen-leaving'
 
 /**
@@ -25,13 +24,4 @@ export function useSessionFullScreen(
     columnToggle: options.columnToggle === true && !leaving,
     snap: options.snap
   })
-}
-
-/**
- * A header's button for the folded Duo: full screen, with the keys in the bottom row, or the status
- * column back with the keys and Xeno in it. Settings → Terminal sets which it starts as.
- */
-export function SideColumnToggle() {
-  const column = useSideColumn()
-  return column ? <ColumnToggleButton side={column.side} extended={column.extended} /> : null
 }
