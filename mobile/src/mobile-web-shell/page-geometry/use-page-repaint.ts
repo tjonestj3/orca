@@ -101,7 +101,15 @@ export function usePageRepaint(options: {
             // Unfolded, the host list beside the session: the orb keeps to its + (page-anchors), so the terminal's
             // row makes no room while the + is there.
             { name: 'plus', labels: [plus], near: 'bottom', pad: plusRoom },
-            { name: 'mic', labels: mic.split('\n'), near: 'bottom', pad: micRoom, unless: 'plus' },
+            // In a chat the composer's mic gives way to its send button once there's text: the orb keeps beside
+            // whichever shows, not dropping to the window's corner (unfolded, over the host list's search).
+            {
+              name: 'mic',
+              labels: (options.terminal ? mic : `${mic}\n${sendLabels}`).split('\n'),
+              near: 'bottom',
+              pad: micRoom,
+              unless: 'plus'
+            },
             { name: 'copy', labels: copy.split('\n'), near: 'bottom', pad: 0 },
             { name: 'keys', labels: [shiftModifier], near: 'bottom', pad: 0 },
             {
@@ -169,6 +177,7 @@ export function usePageRepaint(options: {
     pad,
     plusRoom,
     micRoom,
+    options.terminal,
     lift,
     pillShown,
     pillChip,
