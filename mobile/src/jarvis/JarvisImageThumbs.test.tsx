@@ -9,7 +9,10 @@ vi.mock('react-native', () => ({
   Modal: 'Modal'
 }))
 vi.mock('lucide-react-native', () => ({ ImageOff: 'ImageOff' }))
-vi.mock('../theme/themed-styles', () => ({ themedStyleSheet: () => ({}) }))
+vi.mock('../theme/themed-styles', () => ({
+  themedStyleSheet: () => ({}),
+  useThemedStyles: () => ({})
+}))
 vi.mock('../theme/mobile-theme', () => ({ colors: {}, pressedStyle: {}, radii: {}, spacing: {} }))
 vi.mock('./jarvis-key', () => ({ xenoKeys: { headers: () => ({ 'X-Xeno-Key': 'k' }) } }))
 

@@ -3,7 +3,7 @@ import { Mic, Play, Wrench } from 'lucide-react-native'
 import { MobileMarkdown } from '../components/markdown/MobileMarkdown'
 import type { Translate } from '../i18n/mobile-i18n'
 import { colors, pressedStyle, radii, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { TranscriptEntry } from './jarvis-transcript'
 import { JarvisImageThumbs } from './JarvisImageThumbs'
 
@@ -38,6 +38,7 @@ export function JarvisTranscriptRow({
   onCopy,
   imageUrl
 }: Props) {
+  const styles = useThemedStyles(stylesSheet)
   const time = entry.showTime ? <Text style={styles.time}>{timeOf(entry.at)}</Text> : null
   const copiedNote = copied ? (
     <Text style={styles.copied}>{t('jarvis.transcript.copied', 'Copied')}</Text>
@@ -144,7 +145,7 @@ export function JarvisTranscriptRow({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   entry: { gap: spacing.xs },
   time: {
     alignSelf: 'center',

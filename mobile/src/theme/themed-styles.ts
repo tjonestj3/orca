@@ -1,26 +1,45 @@
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native'
-import { getMobilePaletteKey, radii } from './mobile-theme'
+import {
+  paletteForKey,
+  paletteKeyForScheme,
+  radii,
+  type MobileColorScheme,
+  type MobilePalette,
+  type MobilePaletteKey
+} from './mobile-theme'
+import { useMobilePaletteKey } from './use-mobile-color-scheme'
 
 // RN 0.88's generated types dropped StyleSheet.NamedStyles; this mapped constraint keeps literal inference.
 type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle }
 
-// Module-scope styles that read `colors`: built once per scheme, and every key reads the current scheme's copy.
-export function themedStyles<T extends Record<string, unknown>>(create: () => T): T {
-  const built = new Map<string, T>()
-  const current = (): T => {
-    const palette = getMobilePaletteKey()
-    let styles = built.get(palette)
+// A per-palette style factory: one per scheme, and one per dark theme while it's dark. Render code resolves it with
+// useThemedStyles() so React Compiler tracks the palette; anything holding a scheme already can call resolve().
+export type ThemedStyles<T> = {
+  readonly resolve: (scheme: MobileColorScheme) => T
+  readonly resolveKey: (key: MobilePaletteKey) => T
+}
+
+export function themedStyles<T>(
+  create: (colors: MobilePalette, scheme: MobileColorScheme) => T
+): ThemedStyles<T> {
+  const built = new Map<MobilePaletteKey, T>()
+  const resolveKey = (key: MobilePaletteKey): T => {
+    let styles = built.get(key)
     if (styles === undefined) {
-      styles = create()
-      built.set(palette, styles)
+      styles = create(paletteForKey(key), key === 'light' ? 'light' : 'dark')
+      built.set(key, styles)
     }
     return styles
   }
-  const live = { ...current() }
-  for (const key of Object.keys(live)) {
-    Object.defineProperty(live, key, { enumerable: true, get: () => current()[key] })
-  }
-  return live
+  return { resolve: (scheme) => resolveKey(paletteKeyForScheme(scheme)), resolveKey }
+}
+
+export function useThemedStyles<T>(sheet: ThemedStyles<T>): T {
+  const key = useMobilePaletteKey()
+  // A sheet made without themedStyles (a test's stand-in) has only resolve().
+  return sheet.resolveKey
+    ? sheet.resolveKey(key)
+    : sheet.resolve(key === 'light' ? 'light' : 'dark')
 }
 
 const CORNER_RADIUS_KEYS = [
@@ -87,7 +106,11 @@ function withContinuousCorners<T extends NamedStyles<T>>(styles: T): T {
   return styles
 }
 
-// Drop-in for a module-scope `StyleSheet.create` that reads `colors`.
-export function themedStyleSheet<T extends NamedStyles<T>>(create: () => T): T {
-  return themedStyles(() => StyleSheet.create(withContinuousCorners(create())))
+// Module-scope `StyleSheet.create` whose values read the scheme's colors.
+export function themedStyleSheet<T extends NamedStyles<T>>(
+  create: (colors: MobilePalette, scheme: MobileColorScheme) => T
+): ThemedStyles<T> {
+  return themedStyles((colors, scheme) =>
+    StyleSheet.create(withContinuousCorners(create(colors, scheme)))
+  )
 }

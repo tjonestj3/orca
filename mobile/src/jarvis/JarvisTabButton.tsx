@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { View } from 'react-native'
 import { spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useJarvis } from './jarvis-context'
 import { JarvisHostLabel } from './JarvisHostLabel'
 import { JarvisTalkControl } from './JarvisTalkControl'
@@ -16,6 +16,7 @@ const TAB_LABEL_WIDTH = 56
  * folded Duo's column is free for the tabs to take full screen.
  */
 export function JarvisTabButton() {
+  const styles = useThemedStyles(stylesSheet)
   const { call, reachable, pickHost } = useJarvis()
   const state = useSyncExternalStore(call.subscribe, call.getSnapshot)
   const live = state.phase !== 'idle' && state.phase !== 'error'
@@ -30,6 +31,6 @@ export function JarvisTabButton() {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet(() => ({
   tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 1, paddingTop: spacing.xs / 2 }
 }))

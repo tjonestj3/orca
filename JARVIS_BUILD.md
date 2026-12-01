@@ -116,9 +116,7 @@ over Tailscale on port 7860.
 
 ## Upstream PRs carried here
 
-- stablyai/orca#36352 (luben93, open): foreground and network-change nudges keep a failing host's
-  reconnect backoff, and a never-connected host goes dormant after its attempt limit. Refs #13354:
-  Orca over Tailscale on iOS stalling until Tailscale is toggled, possibly triggered by redialing an
-  offline peer (tailscale/tailscale#17967). Ported onto the transport/rpc layout from #39846; its edit
-  to the old rpc-client.test.ts was dropped because upstream removed that test. Drop these two
-  commits once the PR merges upstream.
+None. stablyai/orca#36352 (reconnect backoff kept across foreground nudges, never-connected host goes
+dormant) was carried until the Dec 1 2026 upstream merge; upstream's own rework of
+transport/rpc/rpc-client-reconnect-schedule.ts covers it (a never-connected Tailnet host goes dormant
+on a 5-minute retry, hints neither climb nor reset the backoff), so upstream's version is kept.

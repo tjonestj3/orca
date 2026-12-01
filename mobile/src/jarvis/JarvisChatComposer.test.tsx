@@ -32,7 +32,10 @@ vi.mock('lucide-react-native', () => ({
   Square: 'Square',
   X: 'X'
 }))
-vi.mock('../theme/themed-styles', () => ({ themedStyleSheet: () => ({}) }))
+vi.mock('../theme/themed-styles', () => ({
+  themedStyleSheet: () => ({}),
+  useThemedStyles: () => ({})
+}))
 vi.mock('../theme/use-mobile-color-scheme', () => ({ useMobileColorScheme: () => 'dark' }))
 vi.mock('../theme/mobile-theme', () => ({
   colors: {},
@@ -42,7 +45,7 @@ vi.mock('../theme/mobile-theme', () => ({
 }))
 vi.mock('../components/composer-input/composer-input-styles', () => ({
   COMPOSER_CONTROL_HIT_SLOP: 0,
-  composerInputStyles: {}
+  composerInputStylesSheet: {}
 }))
 vi.mock('../i18n/use-mobile-translation', () => ({
   useMobileTranslation: () => (_key: string, fallback: string) => fallback

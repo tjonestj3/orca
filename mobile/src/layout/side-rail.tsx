@@ -16,7 +16,10 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReservedRegions } from './reserved-regions'
-import { useKeyboardOcclusion } from '../platform/keyboard/keyboard-occlusion'
+import {
+  currentSoftKeyboardHeight,
+  subscribeSoftKeyboard
+} from '../platform/keyboard/keyboard-occlusion'
 import {
   getSideRailStrip,
   hasTerminalDirectionPadSpace,
@@ -77,14 +80,15 @@ export type SideColumn = {
   extended: boolean
 }
 
-const SideRailContext = createContext<{
-  strip: SideRailStrip | null
+const SideRailStoreContext = createContext<{
   directionPadAvailable: boolean
   store: RailStore
   column: SideColumn | null
   /** Each screen asking to extend over the column holds one; returns its release. */
   requestFullScreen: (options: FullScreenOptions) => () => void
 } | null>(null)
+
+const SideRailStripContext = createContext<SideRailStrip | null>(null)
 
 type FullScreenOptions = {
   /** The screen's header isn't the app's (a session is the desktop's page), so the column holds its toggle. */
@@ -137,18 +141,13 @@ function useFullScreenRequests() {
  */
 export function SideRailProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createRailStore)
+  const [keyboard, setKeyboard] = useState(0)
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const { occlusions, hasFoldDivision } = useReservedRegions()
-  // Landscape, the keyboard covers the strip's bottom; the rail then holds fewer keys, not hidden ones.
-  const keyboard = Math.max(0, useKeyboardOcclusion())
   const unoccludedStrip = useMemo(
     () => getSideRailStrip({ windowWidth: width, windowHeight: height, insets, occlusions }),
     [width, height, insets, occlusions]
-  )
-  const strip = useMemo(
-    () => sideRailStripAboveKeyboard(unoccludedStrip, keyboard),
-    [unoccludedStrip, keyboard]
   )
   // Keyboard clipping changes what fits now, not this device's shortcut defaults.
   const directionPadAvailable =
@@ -172,6 +171,11 @@ export function SideRailProvider({ children }: { children: ReactNode }) {
           }
         : null,
     [remembered, unoccludedStrip, extendedSide]
+  )
+  // Landscape, the keyboard covers the strip's bottom; the rail then holds fewer keys, not hidden ones.
+  const strip = useMemo(
+    () => (unoccludedStrip ? sideRailStripAboveKeyboard(unoccludedStrip, keyboard) : null),
+    [unoccludedStrip, keyboard]
   )
   const toggleSlot = columnToggleSlot({ wanted: toggleWanted, column, strip })
   // Extended, no screen draws in the column: the keys go back to the bottom row and Xeno to its bubble.
@@ -204,36 +208,50 @@ export function SideRailProvider({ children }: { children: ReactNode }) {
       fullScreenAsked: requested
     })
   }, [width, height, insets, occlusions, hasFoldDivision, unoccludedStrip, column, requested])
-  const value = useMemo(
-    () => ({
-      strip: railStrip,
-      directionPadAvailable,
-      store,
-      column,
-      requestFullScreen
-    }),
-    [railStrip, directionPadAvailable, store, column, requestFullScreen]
+  const storeValue = useMemo(
+    () => ({ directionPadAvailable, store, column, requestFullScreen }),
+    [directionPadAvailable, store, column, requestFullScreen]
   )
+  // Keep one stable provider element around children so fold/rotation strip toggles never remount the navigator.
   return (
-    <SideRailContext.Provider value={value}>
-      {children}
-      <SideRailOutlet />
-      {toggleSlot && column ? <ColumnToggle slot={toggleSlot} extended={column.extended} /> : null}
-    </SideRailContext.Provider>
+    <SideRailStoreContext.Provider value={storeValue}>
+      <SideRailStripContext.Provider value={railStrip}>
+        {unoccludedStrip !== null ? <SideRailKeyboardObserver onChange={setKeyboard} /> : null}
+        {children}
+        <SideRailOutlet />
+        {toggleSlot && column ? <ColumnToggle slot={toggleSlot} extended={column.extended} /> : null}
+      </SideRailStripContext.Provider>
+    </SideRailStoreContext.Provider>
   )
 }
 
+// Subscribe to keyboard occlusion only when a side strip exists so portrait phones never re-render on keyboard events.
+function SideRailKeyboardObserver({ onChange }: { onChange: (height: number) => void }) {
+  useEffect(() => {
+    onChange(Math.max(0, currentSoftKeyboardHeight()))
+    const unsubscribe = subscribeSoftKeyboard(
+      (height) => onChange(Math.max(0, height)),
+      () => onChange(0)
+    )
+    return () => {
+      unsubscribe()
+      onChange(0)
+    }
+  }, [onChange])
+  return null
+}
+
 function SideRailOutlet() {
-  const context = useContext(SideRailContext)
+  const store = useContext(SideRailStoreContext)?.store
+  const strip = useContext(SideRailStripContext)
   const content = useSyncExternalStore(
-    context?.store.subscribe ?? (() => () => undefined),
-    () => context?.store.read() ?? null
+    store?.subscribe ?? (() => () => undefined),
+    () => store?.read() ?? null
   )
   const pinned = useSyncExternalStore(
-    context?.store.subscribe ?? (() => () => undefined),
-    () => context?.store.readTop() ?? null
+    store?.subscribe ?? (() => () => undefined),
+    () => store?.readTop() ?? null
   )
-  const strip = context?.strip
   if (!strip || (!content && !pinned)) {
     return null
   }
@@ -253,12 +271,12 @@ function SideRailOutlet() {
 
 /** The status column this window has, drawn in or extended over; null for a window without one. */
 export function useSideColumn(): SideColumn | null {
-  return useContext(SideRailContext)?.column ?? null
+  return useContext(SideRailStoreContext)?.column ?? null
 }
 
 /** Asks for the folded Duo's status column while `active`, when full screen when folded is on. */
 export function useSideColumnFullScreen(active: boolean, options: FullScreenOptions = {}): void {
-  const request = useContext(SideRailContext)?.requestFullScreen
+  const request = useContext(SideRailStoreContext)?.requestFullScreen
   const columnToggle = options.columnToggle === true
   const snap = options.snap === true
   useEffect(
@@ -269,17 +287,17 @@ export function useSideColumnFullScreen(active: boolean, options: FullScreenOpti
 
 /** The side strip this window has to draw in; null for a window without one, or one extended over. */
 export function useSideRailStrip(): SideRailStrip | null {
-  return useContext(SideRailContext)?.strip ?? null
+  return useContext(SideRailStripContext)
 }
 
 export function useSideRailDirectionPadAvailable(): boolean {
-  return useContext(SideRailContext)?.directionPadAvailable ?? false
+  return useContext(SideRailStoreContext)?.directionPadAvailable ?? false
 }
 
 /** Draws `node` in the side strip while this screen is mounted; null draws nothing. */
 export function useSideRailContent(node: ReactNode | null): void {
-  // The store outlives strip changes, which replace the context value; re-registering on them would flash the rail.
-  const store = useContext(SideRailContext)?.store
+  // The store outlives strip changes, which replace the strip context; re-registering on them would flash the rail.
+  const store = useContext(SideRailStoreContext)?.store
   const [owner] = useState(() => Symbol('side-rail-owner'))
   useEffect(() => {
     if (!store || node === null) {
@@ -296,7 +314,7 @@ const styles = StyleSheet.create({
 
 /** The app-wide pinned control, for a screen's controls to start with so it never takes their room. */
 export function useSideRailPinnedNode(): ReactNode | null {
-  const store = useContext(SideRailContext)?.store
+  const store = useContext(SideRailStoreContext)?.store
   return useSyncExternalStore(
     store?.subscribe ?? (() => () => undefined),
     () => store?.readPinned() ?? null
@@ -305,7 +323,7 @@ export function useSideRailPinnedNode(): ReactNode | null {
 
 /** Whether a screen has its own controls in the strip right now. */
 export function useSideRailHasContent(): boolean {
-  const store = useContext(SideRailContext)?.store
+  const store = useContext(SideRailStoreContext)?.store
   return useSyncExternalStore(
     store?.subscribe ?? (() => () => undefined),
     () => store?.read() != null
@@ -314,7 +332,7 @@ export function useSideRailHasContent(): boolean {
 
 /** Keeps `node` in the side strip on every screen: at the top, or first among the screen's own controls; null removes it. */
 export function useSideRailPinned(node: ReactNode | null): void {
-  const store = useContext(SideRailContext)?.store
+  const store = useContext(SideRailStoreContext)?.store
   useEffect(() => {
     if (!store) {
       return

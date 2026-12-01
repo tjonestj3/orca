@@ -28,7 +28,11 @@ vi.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => state.geometry.insets
 }))
 vi.mock('./reserved-regions', () => ({ useReservedRegions: () => state.geometry.regions }))
-vi.mock('../platform/keyboard/keyboard-occlusion', () => ({ useKeyboardOcclusion: () => 0 }))
+vi.mock('../platform/keyboard/keyboard-occlusion', () => ({
+  useKeyboardOcclusion: () => 0,
+  currentSoftKeyboardHeight: () => 0,
+  subscribeSoftKeyboard: () => () => undefined
+}))
 vi.mock('./column-toggle', () => ({ ColumnToggle: 'ColumnToggle' }))
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: async () => null, setItem: async () => undefined }

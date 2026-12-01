@@ -7,7 +7,7 @@ import type { JarvisPhase } from '../jarvis/jarvis-call-state'
 import { ORB_THEME_IDS, ORB_THEMES } from '../jarvis/orb-themes/orb-themes'
 import { setOrbTheme, useOrbTheme } from '../theme/mobile-appearance'
 import { spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { SettingsSection } from './settings-screen-frame'
 
@@ -25,6 +25,7 @@ const PREVIEW_STEP_MS = 2500
 
 /** Settings → Appearance → Xeno orb: the theme, previewed as it goes through a call. */
 export function OrbThemeSettingsSection() {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const theme = useOrbTheme()
@@ -86,6 +87,6 @@ function usePreviewCall(): { phase: JarvisPhase; level: number } {
   return { phase, level: phase === 'speaking' || phase === 'hearing' ? level : 0 }
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet(() => ({
   preview: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.lg }
 }))

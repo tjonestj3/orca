@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native'
 import { Ear } from 'lucide-react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, pressedStyle } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { bubblePress } from './jarvis-bubble-policy'
 import { jarvisOrbPhase } from './jarvis-call-types'
@@ -26,6 +26,7 @@ export function JarvisTalkControl({
   readonly size: number
   readonly scale?: number
 }) {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const { call, offerUrl, voice, openJarvisScreen, pickHost, hostName } = useJarvis()
@@ -97,7 +98,7 @@ export function JarvisTalkControl({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   orb: { flex: 1, overflow: 'hidden', backgroundColor: colors.bgRaised },
   drawn: { backgroundColor: 'transparent' },
   badge: {

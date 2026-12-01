@@ -47,11 +47,11 @@ describe('the dark theme', () => {
   })
 
   it('repaints styles built from the colours, and tells screens to', () => {
-    const styles = themedStyles(() => ({ screen: { backgroundColor: colors.bgBase } }))
+    const styles = themedStyles((c) => ({ screen: { backgroundColor: c.bgBase } }))
     let told = 0
     const stop = subscribeMobileColorScheme(() => (told += 1))
     applyMobileDarkTheme('mocha')
-    expect(styles.screen.backgroundColor).toBe(MOCHA.base)
+    expect(styles.resolve('dark').screen.backgroundColor).toBe(MOCHA.base)
     expect(told).toBe(1)
     stop()
   })

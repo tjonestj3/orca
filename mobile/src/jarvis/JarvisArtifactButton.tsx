@@ -2,12 +2,13 @@ import { Pressable, Text } from 'react-native'
 import { Sparkles } from 'lucide-react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, pressedStyle, radii, spacing, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { JarvisArtifact } from './jarvis-artifacts'
 import { openInClaude } from './jarvis-open-in-claude'
 
 // A Claude artifact an agent linked (a mockup, a report), opened in the Claude app on the phone.
 export function JarvisArtifactButton({ artifact }: { readonly artifact: JarvisArtifact }) {
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const name = artifact.title ?? t('jarvis.screen.artifact', 'artifact')
   return (
@@ -26,7 +27,7 @@ export function JarvisArtifactButton({ artifact }: { readonly artifact: JarvisAr
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',

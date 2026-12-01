@@ -15,10 +15,10 @@ import { ArrowUp, AudioLines, KeyboardOff, PhoneOff, Plus, Square, X } from 'luc
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import {
   COMPOSER_CONTROL_HIT_SLOP,
-  composerInputStyles as box
+  composerInputStylesSheet
 } from '../components/composer-input/composer-input-styles'
 import { colors, pressedStyle, radii, spacing, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import type { JarvisChatImage, JarvisChatOutcome } from './jarvis-chat'
 import { chatComposerButton, type ChatComposerButton } from './jarvis-chat-composer'
@@ -48,6 +48,8 @@ export function JarvisChatComposer({
   onCall,
   onHangUp
 }: Props) {
+  const styles = useThemedStyles(stylesSheet)
+  const box = useThemedStyles(composerInputStylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const [text, setText] = useState('')
@@ -261,7 +263,7 @@ export function JarvisChatComposer({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   dock: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.xs,

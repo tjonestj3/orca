@@ -1,6 +1,6 @@
 import { Text } from 'react-native'
-import { colors, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { typography } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { useSessionMonospace } from '../theme/mobile-appearance'
 import { useJarvis } from './jarvis-context'
@@ -15,6 +15,7 @@ export function JarvisHostLabel({
   readonly maxWidth: number
   readonly initials?: boolean
 }) {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const { hostName } = useJarvis()
   // In the session font, like the page it sits on (Settings → Appearance → Session text).
@@ -33,7 +34,7 @@ export function JarvisHostLabel({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   label: { color: colors.textSecondary, fontSize: typography.metaSize, textAlign: 'center' },
   mono: { fontFamily: typography.monoFamily }
 }))

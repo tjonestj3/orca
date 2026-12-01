@@ -16,7 +16,7 @@ import { useEdgeScrollBar } from '../layout/edge-scroll-view'
 import * as Clipboard from 'expo-clipboard'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, pressedStyle, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import type { JarvisMessage } from './jarvis-history'
 import {
@@ -51,6 +51,7 @@ type Props = {
 }
 
 function Gap() {
+  const styles = useThemedStyles(stylesSheet)
   return <View style={styles.gap} />
 }
 
@@ -66,6 +67,7 @@ export function JarvisTranscript({
   followKey,
   imageUrl
 }: Props) {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const list = useRef<FlatList<TranscriptListItem>>(null)
@@ -171,7 +173,7 @@ export function JarvisTranscript({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   list: { flex: 1 },
   // Inverted: paddingTop is the space under the newest line, paddingBottom the space above the oldest.
   content: {

@@ -53,7 +53,10 @@ export function JarvisProvider({ children }: { readonly children: ReactNode }) {
   const [callHostId, setCallHostId] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
   const [voice, setVoiceState] = useState<JarvisVoice>(DEFAULT_JARVIS_VOICE)
-  const { phase, opening, holding, heard, cards } = useSyncExternalStore(call.subscribe, call.getSnapshot)
+  const { phase, opening, holding, heard, cards } = useSyncExternalStore(
+    call.subscribe,
+    call.getSnapshot
+  )
   const live = phase !== 'idle' && phase !== 'error'
   const xeno = useXenoHosts()
   const routeHostId = hostIdFromPath(pathname)
@@ -279,7 +282,10 @@ export function JarvisProvider({ children }: { readonly children: ReactNode }) {
       return
     }
     setAgentTapped(null)
-    router.push({ pathname: '/h/[hostId]/session/[worktreeId]', params: { hostId, worktreeId: agentTapped } })
+    router.push({
+      pathname: '/h/[hostId]/session/[worktreeId]',
+      params: { hostId, worktreeId: agentTapped }
+    })
   }, [agentTapped, hostId, router])
   // Xeno was asked to open an artifact: open it in the Claude app. Each request is a new object; other updates
   // carry the same one along, so this runs once per request.

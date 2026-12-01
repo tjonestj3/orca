@@ -23,7 +23,10 @@ vi.mock('react-native-reanimated', () => ({
 }))
 vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn() }))
 vi.mock('lucide-react-native', () => ({ ArrowDown: 'ArrowDown' }))
-vi.mock('../theme/themed-styles', () => ({ themedStyleSheet: () => ({}) }))
+vi.mock('../theme/themed-styles', () => ({
+  themedStyleSheet: () => ({}),
+  useThemedStyles: () => ({})
+}))
 vi.mock('../theme/use-mobile-color-scheme', () => ({ useMobileColorScheme: () => 'dark' }))
 vi.mock('../theme/mobile-theme', () => ({ colors: {}, pressedStyle: {}, spacing: {} }))
 vi.mock('../i18n/use-mobile-translation', () => ({

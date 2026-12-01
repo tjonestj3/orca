@@ -6,7 +6,7 @@ import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
 import { MobileSegmentedControl } from '../components/controls/MobileSegmentedControl'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, pressedStyle, radii, spacing, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { askForUpdate, askToSendMessage, askToTalkAbout } from './jarvis-asks'
 import { JarvisArtifactButton } from './JarvisArtifactButton'
@@ -77,6 +77,7 @@ export function JarvisWorktreePanel({
   onReplay,
   imageUrl
 }: Props) {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const [held, setHeld] = useState<JarvisWorktree | null>(null)
@@ -220,7 +221,7 @@ export function JarvisWorktreePanel({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   cardsScroller: { flexGrow: 0 },
   cards: { paddingHorizontal: spacing.lg, gap: spacing.sm, paddingVertical: spacing.sm },
   card: {

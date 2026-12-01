@@ -24,7 +24,7 @@ import { useHostProfile } from '../host-catalog/use-host-profile'
 import { leaveHostRoute } from '../host-route-exit'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { colors, pressedStyle, spacing, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { jarvisOrbPhase, type JarvisCallSnapshot } from './jarvis-call-types'
 import { useJarvis } from './jarvis-context'
@@ -82,6 +82,7 @@ function statusLine(state: JarvisCallSnapshot, t: Translate): string {
 
 // Talk to Jarvis, the voice assistant that runs beside Orca on the paired desktop.
 export function JarvisScreen({ hostId }: { readonly hostId: string }) {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const router = useRouter()
@@ -314,7 +315,7 @@ export function JarvisScreen({ hostId }: { readonly hostId: string }) {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: { flex: 1, backgroundColor: colors.bgBase },
   stage: {
     alignItems: 'center',

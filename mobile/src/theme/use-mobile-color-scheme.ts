@@ -1,17 +1,26 @@
 import { useSyncExternalStore } from 'react'
-import { getMobileUiRevision, subscribeMobileUiLanguage } from '../i18n/mobile-i18n'
 import {
   getMobileColorScheme,
   getMobilePaletteKey,
+  paletteForKey,
   subscribeMobileColorScheme,
-  type MobileColorScheme
+  type MobileColorScheme,
+  type MobilePalette,
+  type MobilePaletteKey
 } from './mobile-theme'
 
-// Call in every component that reads `colors` or themed styles while rendering, so a scheme change repaints it.
-// A language switch repaints the same components, so labels built by helpers during render follow it too.
 export function useMobileColorScheme(): MobileColorScheme {
-  useSyncExternalStore(subscribeMobileUiLanguage, getMobileUiRevision)
   // The dark theme changes the palette without changing the scheme: repaint on it too.
   useSyncExternalStore(subscribeMobileColorScheme, getMobilePaletteKey)
   return useSyncExternalStore(subscribeMobileColorScheme, getMobileColorScheme)
+}
+
+/** The painted palette's key: the scheme, or the dark theme while it's dark. */
+export function useMobilePaletteKey(): MobilePaletteKey {
+  return useSyncExternalStore(subscribeMobileColorScheme, getMobilePaletteKey)
+}
+
+// One frozen palette per scheme and dark theme, so a change is a new value React Compiler can track.
+export function useMobileColors(): MobilePalette {
+  return paletteForKey(useMobilePaletteKey())
 }

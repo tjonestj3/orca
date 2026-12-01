@@ -9,8 +9,7 @@ import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { useHostProfile } from '../host-catalog/use-host-profile'
 import { leaveHostRoute } from '../host-route-exit'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { colors } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import {
   newJarvisConversation,
@@ -40,6 +39,7 @@ import { useKeyboardPadding } from './use-keyboard-padding'
 // what was said aloud shows here and what's typed here is known in the next call. Typed answers are never
 // spoken. The call carries on meanwhile, and the bubble stays up to talk.
 export function JarvisTranscriptScreen({ hostId }: { readonly hostId: string }) {
+  const styles = useThemedStyles(stylesSheet)
   useMobileColorScheme()
   const t = useMobileTranslation()
   const router = useRouter()
@@ -166,7 +166,7 @@ export function JarvisTranscriptScreen({ hostId }: { readonly hostId: string }) 
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: { flex: 1, backgroundColor: colors.bgBase },
   body: { flex: 1 }
 }))

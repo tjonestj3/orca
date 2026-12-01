@@ -3,7 +3,7 @@ import { Image, Modal, Pressable, View } from 'react-native'
 import { ImageOff } from 'lucide-react-native'
 import type { Translate } from '../i18n/mobile-i18n'
 import { colors, pressedStyle, radii, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { xenoKeys } from './jarvis-key'
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
 // The images you sent Xeno, as thumbnails in your message; tap one to see it full screen. They load from the
 // desktop with the phone's key, so they show over home Wi-Fi too.
 export function JarvisImageThumbs({ ids, imageUrl, t }: Props) {
+  const styles = useThemedStyles(stylesSheet)
   const [open, setOpen] = useState<string | null>(null)
   const source = (id: string) => {
     const uri = imageUrl?.(id)
@@ -69,7 +70,7 @@ export function JarvisImageThumbs({ ids, imageUrl, t }: Props) {
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: spacing.xs },
   thumb: { width: 120, height: 120, borderRadius: radii.control, backgroundColor: colors.bgRaised },
   missing: { alignItems: 'center', justifyContent: 'center' },
