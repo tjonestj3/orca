@@ -2,6 +2,7 @@ import { DOT, pillStyles, STYLE_ID } from './page-pill-styles'
 import { TAP_OR_HOLD } from './page-pill-tap'
 import { PROMPT_ROOM } from './page-prompt-room'
 import { COLUMN_TOGGLE, COLUMN_TOGGLE_CSS } from './page-column-toggle'
+import { HEAD_CSS, PILL_HEAD } from './page-pill-head'
 
 /**
  * A session's header as one slim bar at the very top, like Moshi's: Orca's header (the title row and the tab strip)
@@ -19,6 +20,8 @@ import { COLUMN_TOGGLE, COLUMN_TOGGLE_CSS } from './page-column-toggle'
 export type PagePill = {
   readonly moreLabel: string
   readonly newTabLabel: string
+  /** Back on Orca's one-line session bar (Dec 2026 on), which has no New tab button: found by this and ⋯. */
+  readonly backLabel?: string
   /** The pane's top inset, in points: the bar's own band starts at the pane's top and holds its row below this. */
   readonly top: number
   readonly left: number
@@ -41,6 +44,7 @@ export function pagePillHeaderScript(pill: PagePill | null): string {
 var state = window.__xenoPill || (window.__xenoPill = { held: [] });
 state.pill = ${JSON.stringify(pill)};
 state.css = ${JSON.stringify(pill ? pillStyles(pill.chip, pill.background) + '\n' + COLUMN_TOGGLE_CSS : '')};
+state.headCss = ${JSON.stringify(pill ? HEAD_CSS : '')};
 state.marked = state.marked || [];
 function hold(el, prop) { return { el: el, prop: prop, inline: el.style.getPropertyValue(prop), priority: el.style.getPropertyPriority(prop) }; }
 // Sets a style over the page's own, remembering the page's latest: when the page writes that style while the pill
@@ -80,6 +84,7 @@ function restoreAll() {
   state.mode = null;
   state.content = null;
   state.rows = null;
+  state.kind = null;
 }
 // A button by its label, shown, or inside the pill already up: the pill hides the new tab button it is found by,
 // and must still find itself the next time it looks, or it would come off and go back on at every check.
@@ -131,6 +136,7 @@ function unmark(el) {
   el.removeAttribute('data-xeno-btn');
   el.removeAttribute('data-xeno-conn');
   el.removeAttribute('data-xeno-mode');
+  el.removeAttribute('data-xeno-head');
 }
 // The desktop's connection from the colour of Orca's status dot: green connected, red lost, else on its way.
 function connection(dot) {
@@ -215,7 +221,7 @@ function lay(chrome, more, tab) {
   });
   return { tabRow: rows.tab, lead: lead, trail: trail, backs: backs, trailing: trailing };
 }
-${TAP_OR_HOLD + PROMPT_ROOM + COLUMN_TOGGLE}
+${TAP_OR_HOLD + PROMPT_ROOM + COLUMN_TOGGLE + PILL_HEAD}
 function check() {
   state.pending = false; // Nothing moves under a sheet or menu: leave the bar as it is until it closes.
   if (state.pill && state.at && document.querySelector('[aria-modal="true"]')) return;
@@ -223,6 +229,7 @@ function check() {
   var floating = state.at && state.at.isConnected && state.at.getBoundingClientRect().width > 0 ? state.at : null;
   var more = pill && byLabel(pill.moreLabel, floating);
   var tab = pill && byLabel(pill.newTabLabel, floating);
+  if (more && !tab && pill.backLabel) { head(more); return; }
   var chrome = more && tab ? common(more, tab) : null;
   if (!chrome) { if (state.held.length || state.marked.length) restoreAll(); return; }
   // Over a chat the bar floats and the conversation scrolls up under it; over a terminal (or a file), which can't
@@ -230,8 +237,9 @@ function check() {
   // guess, which lags a switch between them.
   var chat = document.querySelector('[data-testid="native-chat-view"]');
   var mode = chat && chat.getBoundingClientRect().width > 0 ? 'float' : 'flow';
-  if ((state.at && state.at !== chrome) || (state.mode && state.mode !== mode)) restoreAll();
+  if ((state.at && state.at !== chrome) || (state.mode && state.mode !== mode) || state.kind === 'head') restoreAll();
   state.at = chrome;
+  state.kind = 'pill';
   state.mode = mode;
   state.next = [];
   var laid = lay(chrome, more, tab);

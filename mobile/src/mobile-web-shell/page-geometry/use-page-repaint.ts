@@ -78,6 +78,7 @@ export function usePageRepaint(options: {
   const pillOn = useSessionPill()
   const moreLabel = t('session.header.moreActions', 'More session actions')
   const newTabLabel = t('session.tabStrip.newTab', 'New tab')
+  const backLabel = t('session.header.backToWorktrees', 'Back to worktrees')
   const pillBackground = colors.bgPanel
   const at = pillOn ? (options.pillAt ?? null) : null
   const pillTop = at?.top ?? 0
@@ -134,6 +135,7 @@ export function usePageRepaint(options: {
         ? {
             moreLabel,
             newTabLabel,
+            backLabel,
             top: pillTop,
             left: pillLeft,
             right: pillRight,
@@ -172,6 +174,7 @@ export function usePageRepaint(options: {
     pillChip,
     moreLabel,
     newTabLabel,
+    backLabel,
     pillTop,
     pillLeft,
     pillRight,

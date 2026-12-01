@@ -333,3 +333,53 @@ it('holds the folded Duo’s full-screen toggle among its branch and menu circle
   expect(document.getElementById('xeno-column-toggle')).toBeNull()
   expect(style('tabbar', 'right')).toBe(`${end}px`)
 })
+
+// Orca's one-line session bar (Dec 2026 on): back, the open tab's title over its workspace, ⋯ and the tab count, in
+// the safe area's padded box; no tab strip and no New tab button.
+const ONE_LINE_HEADER =
+  '<div id="top"><div id="keeps"><div id="safe" style="padding-top: 67px">' +
+  '<div id="nav"><div id="bar" style="display: flex; flex-direction: row">' +
+  '<div id="leading"><div id="back" aria-label="Back to worktrees"><svg></svg></div></div>' +
+  '<div id="center"><div role="button">Leadventure-prod recent chatters</div></div>' +
+  '<div id="trailing"><div id="more" aria-label="More session actions"></div><div id="count" aria-label="2 tabs">2</div></div>' +
+  '</div></div></div></div></div>' +
+  '<div data-testid="native-chat-view"><div style="overflow-y: auto"><p>hello</p></div></div>'
+
+describe('Orca’s one-line session bar', () => {
+  const ONE_LINE: PagePill = { ...PILL, backLabel: 'Back to worktrees', right: 0 }
+  function oneLine() {
+    document.body.innerHTML = ONE_LINE_HEADER
+    place(byId('back'), { top: 75, height: 36, width: 36 })
+    place(byId('more'), { top: 75, height: 36, width: 36 })
+    place(byId('bar'), { top: 67, height: 52 })
+  }
+
+  it('goes up to the pane’s top inset, not the camera’s band, keeps its look, and puts it all back', () => {
+    oneLine()
+    run(ONE_LINE)
+    expect(style('safe', 'padding-top')).toBe('20px')
+    expect(style('safe', 'min-height')).toBe('0px')
+    expect(byId('safe').getAttribute('data-xeno-head')).toBe('bar')
+    expect(style('safe', 'position')).toBe('') // in the page's flow
+    expect(document.querySelectorAll('[data-xeno-btn]')).toHaveLength(0) // Orca's own buttons, as drawn
+    run(ONE_LINE) // a second check finds the same box, though its padding is now ours
+    expect(style('safe', 'padding-top')).toBe('20px')
+    run(null)
+    expect(style('safe', 'padding-top')).toBe('67px')
+    expect(style('safe', 'min-height')).toBe('')
+    expect(document.querySelectorAll('[data-xeno-head]')).toHaveLength(0)
+    expect(document.getElementById('xeno-pill-style')).toBeNull()
+  })
+
+  it('keeps clear of the folded Duo’s column and holds its toggle just before ⋯', () => {
+    oneLine()
+    run({ ...ONE_LINE, right: 84, toggle: 'right', toggleLabel: 'Show the side keys' })
+    expect(style('safe', 'padding-right')).toBe('84px')
+    const toggle = document.getElementById('xeno-column-toggle')!
+    expect(toggle.parentElement).toBe(byId('trailing'))
+    expect(byId('trailing').firstElementChild).toBe(toggle)
+    run(ONE_LINE)
+    expect(document.getElementById('xeno-column-toggle')).toBeNull()
+    expect(style('safe', 'padding-right')).toBe('0px')
+  })
+})
