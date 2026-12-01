@@ -74,3 +74,28 @@ it('leaves a page without a question alone', () => {
   new Function(PAGE_QUESTION_ROOM)()
   expect(document.getElementById('slot')!.style.getPropertyValue('max-height')).toBe('300px')
 })
+
+it('gives the card a share of the chat’s height, the same at every check, though the box around it fits the card', () => {
+  const height = window.innerHeight
+  document.body.innerHTML =
+    '<div id="chat" data-testid="native-chat-view"><div id="lower"><div id="slot" style="max-height: 300px">' +
+    '<div id="option" role="checkbox">Phased specs</div></div></div></div>'
+  place(document.getElementById('chat')!, { top: 60, height: height - 60 })
+  const slot = document.getElementById('slot')!
+  const lower = document.getElementById('lower')!
+  // Orca's Dec 2026 lower region is as tall as the card in it; the card's bottom stays above the composer.
+  const fit = () => {
+    const cap = Number.parseFloat(slot.style.getPropertyValue('max-height'))
+    place(slot, { top: height - 100 - cap, height: cap })
+    place(lower, { top: height - 100 - cap, height: cap })
+  }
+  fit()
+  place(document.getElementById('option')!, { top: height - 200, height: 40 })
+  const run = new Function(PAGE_QUESTION_ROOM)
+  const want = `${Math.round((height - 100 - 60) * QUESTION_ROOM_SHARE)}px`
+  for (let i = 0; i < 4; i++) {
+    run()
+    expect(slot.style.getPropertyValue('max-height')).toBe(want)
+    fit()
+  }
+})
