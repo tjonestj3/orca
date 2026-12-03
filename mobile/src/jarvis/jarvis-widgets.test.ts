@@ -30,8 +30,8 @@ describe("the call's Live Activity", () => {
 
 describe("the widgets' access", () => {
   it("points them at the desktop's glance, with the phone's key", () => {
-    expect(JSON.parse(widgetAccess('ws://100.126.129.22:6768', 'k1,k2', 'Studio')!)).toEqual({
-      glance: 'http://100.126.129.22:7860/api/jarvis/glance',
+    expect(JSON.parse(widgetAccess('ws://100.64.0.10:6768', 'k1,k2', 'Studio')!)).toEqual({
+      glance: 'http://100.64.0.10:7860/api/jarvis/glance',
       key: 'k1,k2',
       host: 'Studio'
     })

@@ -13,7 +13,7 @@ import {
 
 describe('jarvisOfferUrl', () => {
   it("uses the paired host's own address on Jarvis's port", () => {
-    expect(jarvisOfferUrl('ws://100.126.129.22:6768')).toBe('http://100.126.129.22:7860/api/offer')
+    expect(jarvisOfferUrl('ws://100.64.0.10:6768')).toBe('http://100.64.0.10:7860/api/offer')
     expect(jarvisOfferUrl('wss://desk.tail1c35d9.ts.net')).toBe(
       'http://desk.tail1c35d9.ts.net:7860/api/offer'
     )
@@ -23,17 +23,17 @@ describe('jarvisOfferUrl', () => {
   })
 
   it('lists worktrees from the same server', () => {
-    expect(jarvisWorktreesUrl('ws://100.126.129.22:6768')).toBe(
-      'http://100.126.129.22:7860/api/jarvis/worktrees'
+    expect(jarvisWorktreesUrl('ws://100.64.0.10:6768')).toBe(
+      'http://100.64.0.10:7860/api/jarvis/worktrees'
     )
-    expect(jarvisHistoryUrl('ws://100.126.129.22:6768')).toBe(
-      'http://100.126.129.22:7860/api/jarvis/history'
+    expect(jarvisHistoryUrl('ws://100.64.0.10:6768')).toBe(
+      'http://100.64.0.10:7860/api/jarvis/history'
     )
   })
 
   it("checks Jarvis is there without asking it about Orca's worktrees", () => {
-    expect(jarvisPingUrl('ws://100.126.129.22:6768')).toBe(
-      'http://100.126.129.22:7860/api/jarvis/ping'
+    expect(jarvisPingUrl('ws://100.64.0.10:6768')).toBe(
+      'http://100.64.0.10:7860/api/jarvis/ping'
     )
   })
 
@@ -45,14 +45,14 @@ describe('jarvisOfferUrl', () => {
 
 describe('the typed chat', () => {
   it('talks to the same server', () => {
-    expect(jarvisChatUrl('ws://100.126.129.22:6768')).toBe(
-      'http://100.126.129.22:7860/api/jarvis/chat'
+    expect(jarvisChatUrl('ws://100.64.0.10:6768')).toBe(
+      'http://100.64.0.10:7860/api/jarvis/chat'
     )
-    expect(jarvisChatStopUrl('ws://100.126.129.22:6768')).toBe(
-      'http://100.126.129.22:7860/api/jarvis/chat/stop'
+    expect(jarvisChatStopUrl('ws://100.64.0.10:6768')).toBe(
+      'http://100.64.0.10:7860/api/jarvis/chat/stop'
     )
-    expect(jarvisChatNewUrl('ws://100.126.129.22:6768')).toBe(
-      'http://100.126.129.22:7860/api/jarvis/chat/new'
+    expect(jarvisChatNewUrl('ws://100.64.0.10:6768')).toBe(
+      'http://100.64.0.10:7860/api/jarvis/chat/new'
     )
     expect(jarvisChatUrl('not a url')).toBeNull()
   })
@@ -63,9 +63,9 @@ describe('the typed chat', () => {
   })
 
   it('points an image typed to Xeno at its server address', () => {
-    expect(jarvisImageUrl('ws://100.126.129.22:6768', 'ab'.repeat(16))).toBe(
-      `http://100.126.129.22:7860/api/jarvis/images/${'ab'.repeat(16)}`
+    expect(jarvisImageUrl('ws://100.64.0.10:6768', 'ab'.repeat(16))).toBe(
+      `http://100.64.0.10:7860/api/jarvis/images/${'ab'.repeat(16)}`
     )
-    expect(jarvisImageUrl('ws://100.126.129.22:6768', '../history')).toBeNull()
+    expect(jarvisImageUrl('ws://100.64.0.10:6768', '../history')).toBeNull()
   })
 })
