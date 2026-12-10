@@ -43,6 +43,11 @@ vi.mock('react-native', () => {
   }
 })
 
+// The settings frame's folded-Duo full screen reads focus from expo-router, which loads the real react-native.
+vi.mock('expo-router', () => ({
+  useFocusEffect: () => {},
+  useNavigation: () => ({ addListener: () => () => {} })
+}))
 vi.mock('react-native-safe-area-context', () => ({
   SafeAreaView: 'SafeAreaView',
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 })
@@ -66,6 +71,9 @@ vi.mock('../../host-screen/workspace-options/workspace-option-rows', () => ({
   DrillRow: () => null
 }))
 vi.mock('../../components/sheets/ConfirmModal', () => ({ ConfirmContent: () => null }))
+vi.mock('../../components/bottom-drawer/BottomDrawer', () => ({
+  PushLevels: ({ children }: { children: unknown }) => children
+}))
 vi.mock('../../host-update-notice/HostUpdateNotice', () => ({ HostUpdateNotice: () => null }))
 
 vi.mock('lucide-react-native', () => ({

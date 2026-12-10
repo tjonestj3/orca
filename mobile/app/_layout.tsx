@@ -7,13 +7,20 @@ import {
 } from '../src/notifications/delivery-policy/notification-viewing-policy'
 import { useCallback, useEffect, useRef } from 'react'
 import { Platform, View } from 'react-native'
-import { Stack, useGlobalSearchParams, usePathname } from 'expo-router'
+import {
+  Stack,
+  ThemeProvider,
+  useGlobalSearchParams,
+  usePathname,
+  type ErrorBoundaryProps
+} from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
 import * as Notifications from 'expo-notifications'
 import { startMobileAppearance } from '../src/theme/mobile-appearance'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../src/theme/use-mobile-color-scheme'
+import { navigationThemeForScheme } from '../src/theme/navigation-theme'
 import { OrcaLogo } from '../src/components/icons/OrcaLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
 import { OrcaQueryProvider } from '../src/query/orca-query-provider'
@@ -41,8 +48,16 @@ import { useFollowDeviceUiLocale } from '../src/i18n/use-follow-device-ui-locale
 import { startMobileUiLanguage } from '../src/i18n/ui-language-preference'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { startDeviceStore } from '../src/device-store/device-store'
+import { startJsStallWatch } from '../src/diagnostics/js-stall-watch'
+import {
+  NativeScreenErrorBoundary,
+  NativeScreenRecovery
+} from '../src/components/feedback/NativeScreenRecovery'
 
-export { NativeScreenRecovery as ErrorBoundary } from '../src/components/feedback/NativeScreenRecovery'
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  // Root layout is unmounted when this fallback renders, so retrying remounts the Stack at Home.
+  return <NativeScreenRecovery {...props} onHome={() => void props.retry()} />
+}
 
 // Keep splash visible until React content is ready to avoid a blank frame.
 SplashScreen.preventAutoHideAsync()
@@ -107,6 +122,7 @@ export default function RootLayout() {
   // Cold start, then foreground and timer checks on the desktop updater's cadence.
   useEffect(() => appUpdateChecker.start(), [])
   useEffect(() => startAndroidForegroundPushPresentation(), [])
+  useEffect(() => startJsStallWatch(), [])
 
   // Notification taps arrive through expo-notifications, not Linking; route both cold and warm responses to their host/worktree.
   useEffect(() => {
@@ -199,8 +215,14 @@ export default function RootLayout() {
     await Promise.all([appearanceReady, languageReady])
     // Let the language switch commit before revealing the first frame.
     await new Promise((resolve) => requestAnimationFrame(resolve))
-    // The device store starts once the splash is gone, whether or not hiding it succeeded.
-    await SplashScreen.hideAsync().finally(startDeviceStore)
+    // Kick off native splash-hide immediately so a startDeviceStore() error can never leave the splash stuck.
+    const splashHide = SplashScreen.hideAsync().catch(() => {})
+    try {
+      startDeviceStore()
+    } catch (error) {
+      console.warn('[mobile] device store start failed', error)
+    }
+    await splashHide
   }, [])
 
   return (
@@ -212,16 +234,20 @@ export default function RootLayout() {
           {Platform.OS === 'ios' ? null : (
             <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           )}
-          <SideRailProvider>
-            <JarvisProvider>
-              <SideSafeArea>
-                <RootStack colorScheme={colorScheme} />
-              </SideSafeArea>
-              {/* Last, so its waiting drawer sits above whatever screen the link landed on. */}
-              <BotLinkRouter />
-            </JarvisProvider>
-          </SideRailProvider>
-          {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
+          <NativeScreenErrorBoundary>
+            <ThemeProvider value={navigationThemeForScheme(colorScheme)}>
+              <SideRailProvider>
+                <JarvisProvider>
+                  <SideSafeArea>
+                    <RootStack colorScheme={colorScheme} />
+                  </SideSafeArea>
+                  {/* Last, so its waiting drawer sits above whatever screen the link landed on. */}
+                  <BotLinkRouter />
+                </JarvisProvider>
+              </SideRailProvider>
+            </ThemeProvider>
+            {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
+          </NativeScreenErrorBoundary>
         </View>
       </OrcaQueryProvider>
     </RpcClientProvider>

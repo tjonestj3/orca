@@ -18,6 +18,11 @@ vi.mock('react-native', () => ({
   useColorScheme: () => 'light',
   Appearance: { getColorScheme: () => 'light', addChangeListener: () => ({ remove() {} }) }
 }))
+// The settings frame's folded-Duo full screen reads focus from expo-router, which loads the real react-native.
+vi.mock('expo-router', () => ({
+  useFocusEffect: () => {},
+  useNavigation: () => ({ addListener: () => () => {} })
+}))
 vi.mock('react-native-gesture-handler', () => ({ ScrollView: 'ScrollView' }))
 vi.mock('react-native-reanimated', () => ({
   default: { View: 'AnimatedView' },
