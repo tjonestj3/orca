@@ -11,6 +11,9 @@ overrides:
   'glob@>=13.0.5 <=14.0.5': ^14.0.6
   # @expo/fingerprint and @typescript-eslint/typescript-estree still require minimatch 10.x; GHSA-c859-jr93-m5j4 is fixed in 11.0.8 and GHSA-3924-r96c-gp9w in 11.0.10.
   'minimatch@>=7.4.0 <=11.0.9': ^11.0.10
+  # Xeno: @bacons/apple-targets asks for glob 10, whose single-star patterns match nothing on minimatch 11, so it
+  # never found targets/XenoWidgets and the app lost XenoTalkIntent. glob 14 works with minimatch 11.
+  '@bacons/apple-targets>glob': ^14.0.6
 
 patchedDependencies:
   sprintf-js@1.1.3: patches/sprintf-js@1.1.3.patch
